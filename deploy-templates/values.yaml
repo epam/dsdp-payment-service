@@ -1,0 +1,170 @@
+global:
+  deploymentMode: null
+  deploymentStrategy: Recreate
+  imageRegistry: ""
+  imagePullSecrets: []
+
+clusterName: ""
+
+dnsWildcard: ""
+
+config:
+  tracing:
+    samplingProbability: 0.1
+  audit:
+    kafka:
+      schemaRegistryUrl: ""
+
+kafka:
+  bootstrapServers: ""
+  secretName: ""
+  schemaRegistrySecretName: ""
+  clusterName: kafka-cluster
+  errorHandler:
+    initialInterval: 1500
+    maxElapsedTime: 6000
+    multiplier: 2
+  numPartitions: 15
+  replicationFactor: 1
+  ssl:
+    enabled: true
+    certType: PEM
+
+otelExporter:
+  endpoint: "http://jaeger-collector.opentelemetry-operator:4318/v1/traces"
+
+mongodb:
+  autoIndexCreation: true
+  database: "payment"
+  # If not set, the effective DB name is <clusterName>_<Release.Namespace>_<mongodb.database>
+  databaseOverride: ""
+  integrationSecretName: "mongodb-connection-details"
+  appSecretName: "mongodb-app-secrets"
+  appSecretUserKey: "paymentSvcName"
+  appSecretPasswordKey: "paymentSvcPass"
+  replicaset:
+    enabled: false
+  ssl:
+    enabled: false
+
+affinity: {}
+
+automountServiceAccountToken: true
+
+container:
+  extraEnvVars: ""
+  extraVolumeMounts: ""
+  extraVolumes: ""
+  livenessProbe: |
+    httpGet:
+      path: /actuator/health/liveness
+      port: {{ .Values.container.port }}
+      httpHeaders:
+        - name: X-B3-Sampled
+          value: "0"
+    failureThreshold: 1
+    initialDelaySeconds: 60
+    periodSeconds: 20
+    successThreshold: 1
+    timeoutSeconds: 5
+  port: 8080
+  readinessProbe: |
+    httpGet:
+      path: /actuator/health/readiness
+      port: {{ .Values.container.port }}
+      httpHeaders:
+        - name: X-B3-Sampled
+          value: "0"
+    failureThreshold: 30
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 1
+  resources:
+    limits: {}
+    requests: {}
+  securityContext:
+    runAsUser: 1001
+  startupProbe: ""
+
+dnsPolicy: ClusterFirst
+
+extraInitContainers: ""
+
+extraTrafficExcludeOutboundPorts: ""
+
+fullnameOverride: ""
+
+image:
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - regcred
+  repository: payment-service
+  tag: latest
+  digest: ""
+
+ingress:
+  enabled: false
+  ingressClassName: ""
+
+istio:
+  sidecar:
+    enabled: false
+    requestsLimitsEnabled: true
+    resources:
+      limits: {}
+      requests: {}
+
+lifecycleHooks: {}
+
+logLevel: "info"
+
+nameOverride: ""
+
+nodeSelector: {}
+
+podAnnotations: {}
+
+podSecurityContext:
+  fsGroup: 1001
+
+replicas: 1
+
+schedulerName: default-scheduler
+
+service:
+  nodePort: ""
+  port: 8080
+  type: ClusterIP
+
+serviceAccount:
+  create: true
+  name: payment-service
+
+terminationGracePeriodSeconds: 30
+
+tolerations: []
+
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  scrapePath: /actuator/prometheus
+  kiali:
+    enabled: false
+    interval: 15s
+    scrapePath: /stats/prometheus
+    port: 15090
+
+vault:
+  url: ""
+  namespace: ""
+  encryptionRole: payment-service
+  key: payment-service
+  kubernetesPath: kubernetes
+  transitPath: transit
+  certificateAuthority:
+    private: false
+    secret:
+      name: ""
+      key: ""
+      mountPath: "/etc/x509/vault"

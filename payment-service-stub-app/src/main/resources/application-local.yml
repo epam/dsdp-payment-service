@@ -1,0 +1,57 @@
+logging:
+  config: classpath:log4j2-local-console.xml
+
+# Kafka configuration
+data-platform:
+  kafka:
+    enabled: true
+    bootstrap: kafka:9092
+    producer:
+      enabled: true
+    consumer:
+      enabled: true
+    topic-properties:
+      creation:
+        num-partitions: 15
+        replication-factor: 1
+    ssl:
+      enabled: false
+    error-handler:
+      initial-interval: 1500
+      max-elapsed-time: 6000
+      multiplier: 2
+
+# Micrometer
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health'
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState, db
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+    kafka:
+      enabled: false
+  opentelemetry:
+    enabled: false
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      produce: ["w3c", "b3"]
+      consume: ["w3c", "b3"]
+
+payment:
+  reconciliation:
+    cron: 0/5 * * * * *

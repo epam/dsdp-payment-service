@@ -1,0 +1,83 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "payment-service.fullname" . }}
+  labels:
+    {{- include "payment-service.labels" . | nindent 4 }}
+data:
+  application.yml: |-
+    spring:
+      mongodb:
+        host: ${DB_HOST}
+        database: ${DB_NAME}
+        username: ${DB_USERNAME}
+        password: ${DB_PASSWORD}
+        authentication-database: ${DB_NAME}
+        {{- if .Values.mongodb.replicaset.enabled }}
+        replica-set-name: ${DB_RS_NAME}
+        {{- end }}
+        {{- if .Values.mongodb.ssl.enabled }}
+        ssl:
+          bundle: mongodb
+          enabled: true
+        {{- end }}
+      {{- if .Values.mongodb.ssl.enabled }}
+      ssl:
+        bundle:
+          pem:
+            mongodb:
+              truststore:
+                certificate: ${DB_SSL_CA_PATH}
+              keystore:
+                certificate: ${DB_SSL_CERT_PATH}
+                private-key: ${DB_SSL_KEY_PATH}
+      {{- end }}
+
+    {{- if eq .Values.global.deploymentMode "development" }}
+    management:
+      endpoints:
+        web:
+         exposure:
+           include: "health,prometheus"
+      tracing:
+        sampling:
+          probability: 1.0
+    {{- else }}
+    management:
+      endpoints:
+        web:
+          exposure:
+            include: "health,prometheus"
+      tracing:
+        sampling:
+          probability: {{ .Values.config.tracing.samplingProbability }}
+    {{- end }}
+      opentelemetry:
+        enabled: true
+        tracing:
+          export:
+            otlp:
+              endpoint: {{ .Values.otelExporter.endpoint }}
+
+    audit:
+      kafka:
+        bootstrap: ${KAFKA_BOOTSTRAP_SERVERS}
+        topic: {{ .Values.clusterName }}-{{ .Release.Namespace }}-audit-events
+        schema-registry:
+          url: {{ .Values.config.audit.kafka.schemaRegistryUrl }}
+          ssl:
+            enabled: {{ .Values.kafka.ssl.enabled }}
+            keystore-certificate: ${SCHEMA_REGISTRY_KEYSTORE_CERTIFICATE}
+            keystore-key: ${SCHEMA_REGISTRY_KEYSTORE_KEY}
+            truststore-certificate: ${SCHEMA_REGISTRY_CLUSTER_TRUSTSTORE}
+        ssl:
+          enabled: {{ .Values.kafka.ssl.enabled }}
+          keystore-certificate: ${KAFKA_USER_KEYSTORE_CERTIFICATE}
+          keystore-key: ${KAFKA_USER_KEYSTORE_KEY}
+          truststore-certificate: ${KAFKA_CLUSTER_TRUSTSTORE}
+
+    springdoc:
+      api-docs:
+        enabled: {{ eq .Values.global.deploymentMode "development" }}
+      swagger-ui:
+        enabled: {{ eq .Values.global.deploymentMode "development" }}

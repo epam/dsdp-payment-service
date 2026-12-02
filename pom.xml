@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright 2026 EPAM Systems.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~    https://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.epam.digital.data.platform</groupId>
+  <artifactId>payment-service-root</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>Payment service Root pom</name>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.2</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bc-jdk18on-bom</artifactId>
+        <version>${bouncycastle-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- Payment service dependencies -->
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>payment-service-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>payment-service-api</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>${springdoc-openapi-ui.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter</artifactId>
+        <version>${spring-boot.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-logging</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+
+      <!-- DDM-BPM dependencies -->
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-security</artifactId>
+        <version>${ddm-starter-security.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-logger</artifactId>
+        <version>${ddm-starter-logger.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-kafka</artifactId>
+        <version>${ddm-starter-kafka.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-audit</artifactId>
+        <version>${ddm-starter-audit.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-actuator</artifactId>
+        <version>${ddm-starter-actuator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-encryption</artifactId>
+        <version>${ddm-starter-encryption.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>camunda-external-task-worker-starter</artifactId>
+        <version>${camunda-external-task-worker-starter.version}</version>
+        <exclusions>
+          <exclusion>
+            <groupId>commons-logging</groupId>
+            <artifactId>commons-logging</artifactId>
+          </exclusion>
+        </exclusions>
+      </dependency>
+
+      <!-- Miscellaneous dependencies -->
+      <dependency>
+        <groupId>org.mapstruct</groupId>
+        <artifactId>mapstruct</artifactId>
+        <version>${mapstruct.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.github.resilience4j</groupId>
+        <artifactId>resilience4j-retry</artifactId>
+        <version>${resilience4j.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <properties>
+    <java.version>21</java.version>
+
+    <sonar.coverage.exclusions>**/DemoApplication.java</sonar.coverage.exclusions>
+
+    <!-- Spring dependencies versions -->
+    <spring-boot.version>4.1.2</spring-boot.version>
+    <springdoc-openapi-ui.version>3.1.1</springdoc-openapi-ui.version>
+
+    <!-- DDM-BPM dependencies versions -->
+    <ddm-starter-security.version>1.0.0-SNAPSHOT</ddm-starter-security.version>
+    <ddm-starter-logger.version>1.0.0-SNAPSHOT</ddm-starter-logger.version>
+    <ddm-starter-kafka.version>1.0.0-SNAPSHOT</ddm-starter-kafka.version>
+    <ddm-starter-encryption.version>1.0.0-SNAPSHOT</ddm-starter-encryption.version>
+    <ddm-starter-audit.version>1.0.0-SNAPSHOT</ddm-starter-audit.version>
+    <ddm-starter-actuator.version>1.0.0-SNAPSHOT</ddm-starter-actuator.version>
+
+    <camunda-external-task-worker-starter.version>1.0.0-SNAPSHOT</camunda-external-task-worker-starter.version>
+
+    <!-- Miscellaneous dependencies versions -->
+    <mapstruct.version>1.6.3</mapstruct.version>
+    <resilience4j.version>2.3.0</resilience4j.version>
+
+    <deployable.module>payment-service-stub-app</deployable.module>
+
+    <!-- Explicit dependency versions: unmanaged libraries or newer security fixes. -->
+    <bouncycastle-bom.version>1.86.1</bouncycastle-bom.version>
+  </properties>
+
+  <modules>
+    <module>payment-service-api</module>
+    <module>payment-service-core</module>
+    <module>payment-service-stub-app</module>
+  </modules>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <configuration>
+            <annotationProcessorPaths>
+              <path>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+              </path>
+              <path>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${mapstruct.version}</version>
+              </path>
+            </annotationProcessorPaths>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
+</project>

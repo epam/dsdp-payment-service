@@ -1,0 +1,93 @@
+server:
+  port: 8080
+  max-http-request-header-size: 16KB
+
+spring:
+  application:
+    name: payment-service
+  cache:
+    type: caffeine
+    caffeine:
+      spec: expireAfterAccess=2h
+  data:
+    mongodb:
+      auto-index-creation: true
+
+logging:
+  config: classpath:log4j2-json-console.xml
+
+data-platform:
+  kafka:
+    bootstrap: ${KAFKA_BOOTSTRAP_SERVERS}
+    ssl:
+      enabled: true
+      keystore-type: PEM
+      truststore-type: PEM
+      keystore-certificate: ${KAFKA_USER_KEYSTORE_CERTIFICATE}
+      keystore-key: ${KAFKA_USER_KEYSTORE_KEY}
+      truststore-certificate: ${KAFKA_CLUSTER_TRUSTSTORE}
+    producer:
+      enabled: true
+      custom-config:
+        "[enable.idempotence]": true
+    consumer:
+      enabled: true
+      group-id: payment-service-stub-app
+      trusted-packages:
+        - com.epam.digital.data.platform.payment.model
+        - com.epam.digital.data.platform.payment.stub.model
+    topic-properties:
+      creation:
+        enabled: true
+        num-partitions: 15
+        replication-factor: 1
+    topics:
+      payment-provider-events-topic: payment-provider-events
+
+platform:
+  logging:
+    primary-url:
+      enabled: true
+  security:
+    enabled: true
+    whitelist:
+      - /api/callback/**
+      - /stub/payments/**
+      - /openapi
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /actuator/health/**
+      - /actuator/prometheus
+
+ddm:
+  encryption:
+    enabled: true
+    vault:
+      path: ${VAULT_TRANSIT_PATH}
+      transit:
+        key-name: ${VAULT_TRANSIT_KEY_NAME:payment-service}
+    dek:
+      cache-ttl-minutes: 10
+
+payment:
+  client-id: "client-id"
+  expiration-period: 10m
+  task-handler:
+    timeout: 5m
+  reconciliation:
+    cron: 0/30 * * * * *
+    lease-duration: 30s
+    pending-poll-intervals:
+      - max-age: 1m
+        interval: 10s
+      - max-age: 3m
+        interval: 30s
+      - max-age: 10m
+        interval: 1m
+      - interval: 5m
+    backoff:
+      initial-interval: 10s
+      multiplier: 2
+      max-interval: 2m
+      jitter: 5s
+
